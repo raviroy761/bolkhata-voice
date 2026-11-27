@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BolKhata बोलखाता — Voice-First Kirana Munim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background-color: #f3f7f4;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { transform: scale(1.04); box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .mic-listening {
+      animation: pulseRing 1.4s infinite;
+      background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+    }
+    @keyframes waveBar {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .speaking .eq-bar:nth-child(1) { animation: waveBar 0.55s infinite ease-in-out; }
+    .speaking .eq-bar:nth-child(2) { animation: waveBar 0.55s 0.15s infinite ease-in-out; }
+    .speaking .eq-bar:nth-child(3) { animation: waveBar 0.55s 0.3s infinite ease-in-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-xs">
+    <div class="max-w-xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold text-slate-900 tracking-tight truncate">BolKhata <span class="text-emerald-700 font-bold">बोलखाता</span></h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 shrink-0">Scaler × Wispr</span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">Voice-First Kirana Munim • Hindi &amp; Hinglish</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="headerSpeakBtn" onclick="replayLastSpeech()" title="Awaaz dobara sunein"
+          class="h-9 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 text-xs font-bold transition">
+          <div id="eqBars" class="flex items-end gap-0.5 h-4">
+            <span class="eq-bar w-0.5 h-1.5 bg-emerald-700 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-3 bg-emerald-700 rounded-full"></span>
+            <span class="eq-bar w-0.5 h-2 bg-emerald-700 rounded-full"></span>
+          </div>
+          <span class="hidden sm:inline">Sunein</span>
+        </button>
+        <button onclick="exportCSV()" title="Download Khata CSV"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+        </button>
+        <button onclick="resetDemoData()" title="Reset Sample Khata"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-700 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Zero-Secret-Key Compliance Status Bar -->
+    <div class="bg-slate-50 border-t border-slate-100 px-3.5 py-1.5">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2 text-[11px]">
+        <div class="flex items-center gap-1.5 text-slate-600 truncate">
+          <span id="aiModeDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="aiModeStatus" class="font-semibold truncate">AI Key: Not Set (Smart Built-in Munim Active)</span>
+        </div>
+        <button onclick="toggleKeyModal()" class="text-emerald-700 font-bold hover:underline shrink-0">
+          Optional AI Key
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- Optional API Key Drawer (Hidden by Default - App Starts With Zero Keys) -->
+    <section id="keyDrawer" class="hidden bg-white rounded-2xl border border-amber-200 p-3.5 shadow-xs">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Optional Gemini AI Key (Not Required)</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Status: <strong id="drawerKeyState">Key not set</strong>. BolKhata works 100% out-of-the-box without keys. Optionally paste a personal Gemini key in your browser for generative responses.</p>
+        </div>
+        <button onclick="toggleKeyModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1.5">✕</button>
+      </div>
+      <div class="mt-2.5 flex gap-2">
+        <input id="geminiKeyInput" type="password" placeholder="AIza... (optional, stored only locally)"
+          class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" />
+        <button onclick="saveOptionalKey()" class="px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Save</button>
+        <button onclick="clearOptionalKey()" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Clear</button>
+      </div>
+    </section>
+
+    <!-- Spoken Munim Assistant Card -->
+    <section class="bg-white rounded-2xl border border-emerald-200/80 p-3.5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span id="livePulse" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="assistantBadge" class="text-[11px] font-extrabold tracking-wider uppercase text-emerald-800">BOLKHATA MUNIM READY</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="runGuidedDemo()"
+            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">
+            ▶ Auto Demo
+          </button>
+          <button onclick="replayLastSpeech()"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 transition">
+            🔊 Sunein
+          </button>
+        </div>
+      </div>
+
+      <div id="heardTranscriptBox" class="hidden mb-1.5 pl-2.5 border-l-2 border-emerald-500 text-xs italic text-slate-500"></div>
+
+      <p id="assistantReplyText" class="text-[15px] leading-relaxed font-semibold text-slate-900">
+        Namaste Seth Ji! BolKhata taiyaar hai. Neeche "BOLO" dabakar ya Wispr Flow se bolkar udhaar, nagad bikri aur hisaab poochein.
+      </p>
+
+      <div id="pendingContextPill" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
+        <span id="pendingContextText"></span>
+        <button onclick="clearPendingContext()" class="ml-1 text-amber-700 font-bold">✕</button>
+      </div>
+    </section>
+
+    <!-- Primary Voice Capture & Wispr Flow Input Card -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs">
+      <div class="flex items-center gap-3">
+        <button id="micBtn" onclick="toggleVoiceCapture()"
+          class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white flex flex-col items-center justify-center shadow-md active:scale-95 transition shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+          </svg>
+          <span id="micBtnLabel" class="text-[10px] font-extrabold tracking-wider mt-0.5">BOLO</span>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <label for="voiceInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+            Wispr Flow / Hindi-Hinglish Voice Box
+          </label>
+          <div class="flex gap-1.5">
+            <input id="voiceInput" type="text"
+              placeholder="e.g. Ramesh ke 90 cheeni aur 150 tel udhaar"
+              onkeydown="if(event.key==='Enter') handleCommandSubmit()"
+              class="flex-1 min-w-0 text-sm px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:border-emerald-600 font-medium" />
+            <button onclick="handleCommandSubmit()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-sm font-bold shadow-xs transition shrink-0">
+              Darj
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 mt-2.5 leading-snug">
+        Tip: Mic dabakar bolein ya <strong>Wispr Flow</strong> se dictate karein. Do-teen items ke daam bolenge toh Munim khud jod lega!
+      </p>
+
+      <!-- Real Indian Shopkeeper Command Chips -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Asli Dukaandar Commands (Tap to Test):</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="runSample('Bolo aaj ki kitni bikri hui')"
+            class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition">
+            📊 Bolo aaj ki kitni bikri
+          </button>
+          <button onclick="runSample('Total udhaar batao')"
+            class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-semibold transition">
+            📒 Total udhaar batao
+          </button>
+          <button onclick="runSample('Har nagad bikri batao kitni hui')"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-semibold transition">
+            💵 Har nagad bikri batao
+          </button>
+          <button onclick="runSample('Ramesh bhai ke 90 rupaye cheeni aur 150 rupaye tel udhaar likh lo')"
+            class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition">
+            + Ramesh ₹90 + ₹150 udhaar
+          </button>
+          <button onclick="runSample('Sunita ji ne 380 rupaye jama kar diye')"
+            class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold transition">
+            ✓ Sunita ji ₹380 jama
+          </button>
+          <button onclick="runSample('Aaj ka poora galla hisaab batao')"
+            class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-semibold transition">
+            🧮 Poora galla hisaab
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column KPI Summary Strip -->
+    <section class="grid grid-cols-3 gap-2.5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-3 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-500">Aaj ki Bikri</p>
+        <p id="kpiSales" class="text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
+        <p class="text-[10px] text-emerald-700 font-semibold mt-0.5">Nagad + Udhaar</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-rose-200/80 p-3 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-500">Kul Udhaar</p>
+        <p id="kpiUdhaar" class="text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+        <p id="kpiDebtorCount" class="text-[10px] text-rose-700 font-semibold mt-0.5">0 grahak baaki</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200/80 p-3 shadow-xs">
+        <p class="text-[11px] font-semibold text-slate-500">Galla (Cash)</p>
+        <p id="kpiCash" class="text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
+        <p class="text-[10px] text-slate-500 font-semibold mt-0.5">Nagad + Jama</p>
+      </div>
+    </section>
+
+    <!-- Customer Udhaar Balance Cards -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs">
+      <div class="flex items-center justify-between mb-2.5">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">Customer Udhaar Balance</h2>
+          <p class="text-[11px] text-slate-500">One-tap WhatsApp reminder ya hisaab clear</p>
+        </div>
+        <span id="activeDebtorsBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">0 Baaki</span>
+      </div>
+      <div id="customerCardsList" class="space-y-2"></div>
+    </section>
+
+    <!-- Khata Transaction History Table -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">Khata Transaction History</h2>
+          <p class="text-[11px] text-slate-500">Har bol kar likhi gayi entry</p>
+        </div>
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+          <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs">All</button>
+          <button onclick="setFilter('udhaar')" id="filter-udhaar" class="px-2.5 py-1 rounded-lg text-slate-600">Udhaar</button>
+          <button onclick="setFilter('cash')" id="filter-cash" class="px-2.5 py-1 rounded-lg text-slate-600">Cash/Jama</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto -mx-3.5 px-3.5">
+        <table class="w-full text-left border-collapse min-w-[440px]">
+          <thead>
+            <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <th class="py-2 pr-2">Time</th>
+              <th class="py-2 pr-2">Customer</th>
+              <th class="py-2 pr-2">Items / Note</th>
+              <th class="py-2 pr-2">Type</th>
+              <th class="py-2 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // BolKhata (बोलखाता) — Voice-First Kirana Munim Engine (v6.0 Round 2)
+    // Zero-secret-key architecture with bilingual Hindi/Hinglish/Devanagari NLU
+    // =========================================================================
+
+    const STORAGE_KEY = 'bolkhata_r2_transactions_v6';
+    const GEMINI_KEY_STORAGE = 'bolkhata_optional_gemini_key';
+
+    const DEFAULT_TRANSACTIONS = [
+      { id: 101, time: '09:15 AM', customer: 'Ramesh Bhai', items: '2kg Cheeni, 1L Mustard Oil', amount: 540, type: 'udhaar' },
+      { id: 102, time: '10:05 AM', customer: 'Sunita Ji', items: '5kg Aata, Toor Dal', amount: 380, type: 'udhaar' },
+      { id: 103, time: '10:42 AM', customer: 'Nagad Grahak', items: 'Amul Milk, Chai Patti, Sugar', amount: 185, type: 'sale' },
+      { id: 104, time: '11:20 AM', customer: 'Mohan Lal', items: 'Basmati Rice, Surf Excel', amount: 310, type: 'udhaar' }
+    ];
+
+    let transactions = [];
+    let activeFilter = 'all';
+    let lastSpokenText = 'Namaste Seth Ji! BolKhata taiyaar hai. Neeche BOLO dabakar ya Wispr Flow se bolkar udhaar, nagad bikri aur hisaab poochein.';
+    let lastReferencedCustomer = 'Ramesh Bhai';
+    let pendingAction = null;
+    let recognition = null;
+    let isListening = false;
+    let speechKeepAliveTimer = null;
+
+    function initApp() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        transactions = saved ? JSON.parse(saved) : [...DEFAULT_TRANSACTIONS];
+        if (!Array.isArray(transactions) || transactions.length === 0) {
+          transactions = [...DEFAULT_TRANSACTIONS];
+        }
+      } catch (e) {
+        transactions = [...DEFAULT_TRANSACTIONS];
+      }
+      refreshKeyStatusUI();
+      initSpeechRecognition();
+      renderAll();
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      } catch (e) {}
+    }
+
+    function refreshKeyStatusUI() {
+      const key = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const statusEl = document.getElementById('aiModeStatus');
+      const dotEl = document.getElementById('aiModeDot');
+      const drawerStateEl = document.getElementById('drawerKeyState');
+      const inputEl = document.getElementById('geminiKeyInput');
+      if (key) {
+        statusEl.textContent = 'AI Key: Set (Gemini + Built-in Munim Active)';
+        dotEl.className = 'w-2 h-2 rounded-full bg-indigo-500 shrink-0';
+        drawerStateEl.textContent = 'Key saved locally in browser';
+        inputEl.value = key;
+      } else {
+        statusEl.textContent = 'AI Key: Not Set (Smart Built-in Munim Active)';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        drawerStateEl.textContent = 'Key not set';
+        inputEl.value = '';
+      }
+    }
+
+    function toggleKeyModal() {
+      document.getElementById('keyDrawer').classList.toggle('hidden');
+    }
+
+    function saveOptionalKey() {
+      const val = document.getElementById('geminiKeyInput').value.trim();
+      if (!val) {
+        clearOptionalKey();
+        return;
+      }
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      refreshKeyStatusUI();
+      respondAndSpeak('Gemini API key browser mein save ho gayi hai. Ab generative Munim bhi active hai.');
+    }
+
+    function clearOptionalKey() {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      refreshKeyStatusUI();
+      respondAndSpeak('Optional key hata di gayi hai. BolKhata built-in offline Munim par chal raha hai.');
+    }
+
+    const DEVANAGARI_DIGITS = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+        function normalizeDevanagariDigits(str) {
+      return str.replace(/[०-९]/g, d => DEVANAGARI_DIGITS[d] || d);
+    }
+
+    const DEVANAGARI_NAME_MAP = {
+      'रमेश': 'Ramesh', 'सुनीता': 'Sunita', 'मोहन': 'Mohan', 'विक्रम': 'Vikram',
+      'सुरेश': 'Suresh', 'राजेश': 'Rajesh', 'अमित': 'Amit', 'राहुल': 'Rahul',
+      'पंकज': 'Pankaj', 'दीपक': 'Deepak', 'विजय': 'Vijay', 'अजय': 'Ajay',
+      'संजय': 'Sanjay', 'अनिल': 'Anil', 'मुकेश': 'Mukesh', 'दिनेश': 'Dinesh',
+      'गीता': 'Geeta', 'सीता': 'Sita', 'रीना': 'Reena', 'पूजा': 'Pooja',
+      'नेहा': 'Neha', 'कविता': 'Kavita', 'शर्मा': 'Sharma', 'वर्मा': 'Verma',
+      'गुप्ता': 'Gupta', 'सिंह': 'Singh', 'यादव': 'Yadav', 'लाल': 'Lal',
+      'भाई': 'Bhai', 'जी': 'Ji', 'भैया': 'Bhaiya', 'चाचा': 'Chacha'
+    };
+
+    function transliterateDevanagari(text) {
+      let out = normalizeDevanagariDigits(text);
+      for (const [hi, en] of Object.entries(DEVANAGARI_NAME_MAP)) {
+        out = out.replace(new RegExp(hi, 'g'), ' ' + en + ' ');
+      }
+      const charMap = {
+        'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
+        'क':'ka','ख':'kha','ग':'ga','घ':'gha','च':'cha','छ':'chha','ज':'ja','झ':'jha',
+        'ट':'ta','ठ':'tha','ड':'da','ढ':'dha','ण':'na','त':'ta','थ':'tha','द':'da','ध':'dha','न':'na',
+        'प':'pa','फ':'pha','ब':'ba','भ':'bha','म':'ma','य':'ya','र':'ra','ल':'la','व':'va',
+        'श':'sha','ष':'sha','स':'sa','ह':'ha','ा':'a','ि':'i','ी':'ee','ु':'u','ू':'oo','े':'e','ै':'ai','ो':'o','ौ':'au','्':'','ं':'n','ँ':'n'
+      };
+      out = out.replace(/[\u0900-\u097F]+/g, word => {
+        let res = '';
+        for (const ch of word) res += (charMap[ch] !== undefined ? charMap[ch] : '');
+        return res;
+      });
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
+    function extractAllAmounts(rawText) {
+      let text = normalizeDevanagariDigits(rawText.toLowerCase());
+      const amounts = [];
+
+      const spokenPhrases = [
+        { re: /\bsawa\s*sau\b/g, val: 125 },
+        { re: /\bdedh\s*sau\b/g, val: 150 },
+        { re: /\bdhai\s*sau\b/g, val: 250 },
+        { re: /\bsaade\s*teen\s*sau\b/g, val: 350 },
+        { re: /\bsaade\s*chaar\s*sau\b/g, val: 450 },
+        { re: /\bsaade\s*paanch\s*sau\b/g, val: 550 },
+        { re: /\bek\s*hazaar\b/g, val: 1000 },
+        { re: /\bdo\s*hazaar\b/g, val: 2000 },
+        { re: /\bpaanch\s*hazaar\b/g, val: 5000 },
+        { re: /\bek\s*sau\b/g, val: 100 },
+        { re: /\bdo\s*sau\b/g, val: 200 },
+        { re: /\bteen\s*sau\b/g, val: 300 },
+        { re: /\bchaar\s*sau\b/g, val: 400 },
+        { re: /\bpaanch\s*sau\b/g, val: 500 }
+      ];
+
+      for (const p of spokenPhrases) {
+        if (p.re.test(text)) {
+          amounts.push(p.val);
+          text = text.replace(p.re, ' ');
+        }
+      }
+
+      const cleanedForNumbers = text
+        .replace(/\b\d+(\.\d+)?\s*(kg|kilo|kilogram|gm|gram|litre|liter|ltr|ml|packet|pkt|piece|pcs|dozen)\b/gi, ' ')
+        .replace(/[₹,]/g, '');
+
+      const matches = cleanedForNumbers.match(/\b\d+(\.\d+)?\b/g);
+      if (matches) {
+        for (const m of matches) {
+          const n = Math.round(parseFloat(m));
+          if (n > 0 && n < 1000000) amounts.push(n);
+        }
+      }
+
+      const total = amounts.reduce((a, b) => a + b, 0);
+      return { amounts, total };
+    }
+
+    const RESERVED_WORDS = new Set([
+      'aaj', 'kal', 'total', 'kul', 'batao', 'bataoo', 'bolo', 'bol', 'bikri', 'bikree',
+      'sale', 'sales', 'nagad', 'cash', 'udhaar', 'udhar', 'jama', 'vasooli', 'hisab', 'hisaab',
+      'galla', 'kitna', 'kitni', 'kitne', 'baaki', 'baki', 'rupaye', 'rupee', 'rs', 'ka', 'ke', 'ki',
+      'ko', 'ne', 'se', 'mein', 'me', 'hai', 'hay', 'hui', 'howey', 'hua', 'har', 'every', 'sab',
+      'sabse', 'zyada', 'kiska', 'kiski', 'kis', 'clear', 'settle', 'likh', 'likho', 'darj', 'karo',
+      'kar', 'do', 'diya', 'diye', 'aur', 'ek', 'do', 'teen', 'kilo', 'cheeni', 'tel', 'aata', 'dal',
+      'daal', 'chawal', 'chai', 'milk', 'sugar', 'munim', 'seth', 'ji', 'bhai', 'bhaiya', 'please'
+    ]);
+
+    function canonicalCustomerKey(name) {
+      return transliterateDevanagari(name)
+        .toLowerCase()
+        .replace(/\b(bhai|bhaiya|ji|seth|shri|mr|mrs)\b/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+    }
+
+    function findExistingCustomerDisplay(rawName) {
+      const targetKey = canonicalCustomerKey(rawName);
+      if (!targetKey) return null;
+      for (const tx of transactions) {
+        if (tx.customer === 'Nagad Grahak') continue;
+        const k = canonicalCustomerKey(tx.customer);
+        if (k && (k === targetKey || k.includes(targetKey) || targetKey.includes(k))) {
+          return tx.customer;
+        }
+      }
+      return null;
+    }
+
+    function extractCustomerName(rawText) {
+      const latin = transliterateDevanagari(rawText);
+
+      const knownCustomers = [...new Set(transactions.map(t => t.customer).filter(c => c !== 'Nagad Grahak'))];
+      for (const kc of knownCustomers) {
+        const firstWord = kc.split(' ')[0].toLowerCase();
+        if (firstWord.length >= 3 && new RegExp('\\b' + firstWord + '\\b', 'i').test(latin)) {
+          return kc;
+        }
+      }
+
+      const match = latin.match(/\b([a-zA-Z]{3,16})(?:\s+(bhai|bhaiya|ji))?\s+(?:ke|ka|ki|ko|ne)\b/i);
+      if (match) {
+        const first = match[1].toLowerCase();
+        if (!RESERVED_WORDS.has(first)) {
+          const capFirst = first.charAt(0).toUpperCase() + first.slice(1);
+          const honorific = match[2] ? ' ' + match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase() : '';
+          const candidate = capFirst + honorific;
+          return findExistingCustomerDisplay(candidate) || candidate;
+        }
+      }
+      return null;
+    }
+
+    function extractItemsNote(rawText, customerName) {
+      let cleaned = transliterateDevanagari(rawText);
+      if (customerName) {
+        const parts = customerName.split(' ');
+        for (const p of parts) {
+          cleaned = cleaned.replace(new RegExp('\\b' + p + '\\b', 'gi'), ' ');
+        }
+      }
+      cleaned = cleaned
+        .replace(/\b(udhaar|udhar|jama|vasooli|nagad|bikri|bikree|likh|likho|darj|karo|kar|do|lo|diya|diye|rupaye|rupee|rs|ke|ka|ki|ko|ne|aaj|hui|hai|hay)\b/gi, ' ')
+        .replace(/\b\d+\b/g, ' ')
+        .replace(/[,]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (cleaned.length >= 3) {
+        return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+      }
+      return 'Kirana Samaan';
+    }
+
+    function getCustomerBalances() {
+      const map = {};
+      for (const tx of transactions) {
+        if (tx.customer === 'Nagad Grahak') continue;
+        const key = canonicalCustomerKey(tx.customer);
+        if (!map[key]) {
+          map[key] = { customer: tx.customer, udhaar: 0, jama: 0, net: 0, items: [] };
+        }
+        if (tx.type === 'udhaar') {
+          map[key].udhaar += tx.amount;
+          map[key].net += tx.amount;
+          map[key].items.push(`${tx.items} (₹${tx.amount})`);
+        } else if (tx.type === 'jama') {
+          map[key].jama += tx.amount;
+          map[key].net -= tx.amount;
+        }
+      }
+      return Object.values(map);
+    }
+
+    function getMetrics() {
+      const cashSales = transactions.filter(t => t.type === 'sale');
+      const udhaarEntries = transactions.filter(t => t.type === 'udhaar');
+      const jamaEntries = transactions.filter(t => t.type === 'jama');
+
+      const totalCashSales = cashSales.reduce((s, t) => s + t.amount, 0);
+      const totalUdhaarBilled = udhaarEntries.reduce((s, t) => s + t.amount, 0);
+      const totalJama = jamaEntries.reduce((s, t) => s + t.amount, 0);
+      const totalSales = totalCashSales + totalUdhaarBilled;
+
+      const balances = getCustomerBalances();
+      const pendingDebtors = balances.filter(b => b.net > 0).sort((a, b) => b.net - a.net);
+      const totalPendingUdhaar = pendingDebtors.reduce((s, b) => s + b.net, 0);
+      const totalGalla = totalCashSales + totalJama;
+
+      return {
+        cashSales,
+        totalCashSales,
+        totalUdhaarBilled,
+        totalJama,
+        totalSales,
+        pendingDebtors,
+        totalPendingUdhaar,
+        totalGalla,
+        allBalances: balances
+      };
+    }
+
+    function getCurrentTimeStr() {
+      return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+    async function processShopkeeperInput(rawInput) {
+      const trimmed = rawInput.trim();
+      if (!trimmed) return;
+
+      const heardBox = document.getElementById('heardTranscriptBox');
+      heardBox.textContent = `"${trimmed}"`;
+      heardBox.classList.remove('hidden');
+
+      const optionalKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (optionalKey) {
+        const aiHandled = await tryOptionalGeminiMunim(trimmed, optionalKey);
+        if (aiHandled) return;
+      }
+
+      const norm = transliterateDevanagari(trimmed).toLowerCase()
+        .replace(/^(bolo|suno|arre|munim\s*ji|munim|zara|bhai)\s+/i, '')
+        .trim();
+
+      const { amounts, total: extractedAmount } = extractAllAmounts(trimmed);
+      let detectedCustomer = extractCustomerName(trimmed);
+
+      if (!detectedCustomer && /\b(usne|uska|uski|usko|unhone|unka|unko)\b/.test(norm)) {
+        detectedCustomer = lastReferencedCustomer;
+      }
+
+      if (pendingAction && extractedAmount > 0 && !detectedCustomer) {
+        detectedCustomer = pendingAction.customer;
+        const actionType = pendingAction.type;
+        const note = pendingAction.items || 'Kirana Samaan';
+        clearPendingContext();
+        if (actionType === 'udhaar') {
+          addLedgerEntry(detectedCustomer, note, extractedAmount, 'udhaar', amounts);
+          return;
+        } else if (actionType === 'jama') {
+          addLedgerEntry(detectedCustomer, 'Payment Received', extractedAmount, 'jama', amounts);
+          return;
+        }
+      }
+
+      const m = getMetrics();
+
+      if (/\b(undo|pichhli|last\s*entry|galti|galat|hata\s*do|delete)\b/.test(norm)) {
+        if (transactions.length === 0) {
+          respondAndSpeak('Khata abhi khaali hai, hatane ke liye koi entry nahi hai.');
+          return;
+        }
+        const removed = transactions.shift();
+        saveTransactions();
+        renderAll();
+        respondAndSpeak(`Theek hai Seth Ji, pichhli entry (${removed.customer} ke ₹${removed.amount}) khata se hata di gayi hai.`);
+        return;
+      }
+
+      if (/(har|every|saari|all).*(nagad|cash).*(bikri|bikree|sale)/.test(norm) ||
+          (/(nagad|cash).*(bikri|bikree|sale)/.test(norm) && /(batao|bataoo|kitni|howey|hui|detail|list)/.test(norm) && extractedAmount === 0)) {
+        if (m.cashSales.length === 0) {
+          respondAndSpeak('Aaj abhi tak koi nagad bikri darj nahi hui hai.');
+          return;
+        }
+        const details = m.cashSales.map((s, idx) => `${idx + 1}) ₹${s.amount} (${s.items})`).join(', ');
+        respondAndSpeak(`Aaj kul ${m.cashSales.length} nagad bikri hui hai, jiska total ₹${m.totalCashSales} hai. Details: ${details}.`);
+        return;
+      }
+
+      if (/\b(galla|poora\s*hisaab|pura\s*hisab|day\s*summary|aaj\s*ka\s*hisaab)\b/.test(norm)) {
+        respondAndSpeak(
+          `Seth Ji, aaj ka poora hisaab: Kul bikri ₹${m.totalSales} hui hai — jisme ₹${m.totalCashSales} nagad bikri aur ₹${m.totalUdhaarBilled} udhaar shaamil hai. ` +
+          `Grahakon se ₹${m.totalJama} jama aaye hain, toh galle mein kul ₹${m.totalGalla} cash hai, aur market mein ₹${m.totalPendingUdhaar} udhaar baaki hai.`
+        );
+        return;
+      }
+
+      if (/\b(bikri|bikree|sale|sales)\b/.test(norm) && /\b(aaj|total|kul|kitni|kitna|batao|bataoo|hui|howey)\b/.test(norm) && extractedAmount === 0) {
+        respondAndSpeak(
+          `Aaj ki kul bikri ₹${m.totalSales} hai — jisme ₹${m.totalCashSales} nagad bikri aur ₹${m.totalUdhaarBilled} udhaar bikri hai.`
+        );
+        return;
+      }
+
+      if ((/\b(total|kul|sab|all|kis\s*kis|kiska)\b/.test(norm) && /\b(udhaar|udhar|baaki|baki)\b/.test(norm) && !detectedCustomer) ||
+          /^(udhaar|udhar)\s*(batao|bataoo|kitna)?$/.test(norm)) {
+        if (m.pendingDebtors.length === 0) {
+          respondAndSpeak('Badhai ho Seth Ji! Aaj kisi bhi grahak ka udhaar baaki nahi hai, sab hisaab clear hai.');
+          return;
+        }
+        const listStr = m.pendingDebtors.map(d => `${d.customer} ₹${d.net}`).join(', ');
+        respondAndSpeak(`Kul ₹${m.totalPendingUdhaar} udhaar baaki hai (${m.pendingDebtors.length} grahak): ${listStr}.`);
+        return;
+      }
+
+      if (/\b(sabse\s*zyada|highest|top|maximum)\b/.test(norm) && /\b(udhaar|udhar|baaki|baki)\b/.test(norm)) {
+        if (m.pendingDebtors.length === 0) {
+          respondAndSpeak('Abhi kisi par koi udhaar baaki nahi hai.');
+          return;
+        }
+        const top = m.pendingDebtors[0];
+        lastReferencedCustomer = top.customer;
+        respondAndSpeak(`Sabse zyada udhaar ${top.customer} par ₹${top.net} baaki hai.`);
+        return;
+      }
+
+      if (detectedCustomer && /\b(kya\s*kya|kya\s*liya|items|samaan|history|detail)\b/.test(norm)) {
+        lastReferencedCustomer = detectedCustomer;
+        const custObj = m.allBalances.find(b => b.customer === detectedCustomer);
+        if (!custObj || custObj.items.length === 0) {
+          respondAndSpeak(`${detectedCustomer} ke naam abhi koi samaan darj nahi hai.`);
+          return;
+        }
+        respondAndSpeak(`${detectedCustomer} ne ye samaan liya hai: ${custObj.items.join(', ')}. Unka net baaki ₹${Math.max(0, custObj.net)} hai.`);
+        return;
+      }
+
+      if (detectedCustomer && /\b(whatsapp|reminder|message|yaad\s*dilao)\b/.test(norm)) {
+        lastReferencedCustomer = detectedCustomer;
+        const custObj = m.allBalances.find(b => b.customer === detectedCustomer);
+        const due = custObj ? Math.max(0, custObj.net) : 0;
+        if (due <= 0) {
+          respondAndSpeak(`${detectedCustomer} ka koi udhaar baaki nahi hai, isliye reminder ki zaroorat nahi.`);
+          return;
+        }
+        openWhatsAppReminder(detectedCustomer, due);
+        respondAndSpeak(`${detectedCustomer} ke ₹${due} udhaar ka WhatsApp reminder taiyaar kar diya hai.`);
+        return;
+      }
+
+      if (detectedCustomer && /\b(clear|settle|chuka|chukta|zero|nil|poora\s*jama)\b/.test(norm)) {
+        lastReferencedCustomer = detectedCustomer;
+        const custObj = m.allBalances.find(b => b.customer === detectedCustomer);
+        const due = custObj ? Math.max(0, custObj.net) : 0;
+        if (due <= 0) {
+          respondAndSpeak(`${detectedCustomer} ka hisaab pehle se hi clear hai (₹0 baaki).`);
+          return;
+        }
+        settleCustomerBalance(detectedCustomer, due);
+        return;
+      }
+
+      if (detectedCustomer && /\b(kitna|kitni|baaki|baki|balance|hisaab|hisab|batao|bataoo|hai|hay)\b/.test(norm) && extractedAmount === 0) {
+        lastReferencedCustomer = detectedCustomer;
+        const custObj = m.allBalances.find(b => b.customer === detectedCustomer);
+        if (!custObj) {
+          respondAndSpeak(`Khata mein ${detectedCustomer} ke naam abhi tak koi entry darj nahi hai.`);
+          return;
+        }
+        if (custObj.net <= 0) {
+          respondAndSpeak(`${detectedCustomer} ka poora hisaab clear hai, unpar ₹0 udhaar baaki hai.`);
+        } else {
+          respondAndSpeak(`${detectedCustomer} ka total ₹${custObj.net} udhaar baaki hai.`);
+        }
+        return;
+      }
+
+      if (/\b(jama|vasooli|wapas|diya|diye|paid|received)\b/.test(norm)) {
+        const cust = detectedCustomer || lastReferencedCustomer;
+        if (extractedAmount <= 0) {
+          setPendingContext(cust, 'jama', 'Payment Received');
+          respondAndSpeak(`${cust} ne kitne rupaye jama kiye hain? Kripya rakam bolein.`);
+          return;
+        }
+        addLedgerEntry(cust, 'Payment Received (Jama)', extractedAmount, 'jama', amounts);
+        return;
+      }
+
+      if (/\b(nagad|cash|bikri|bikree|sale)\b/.test(norm) && extractedAmount > 0) {
+        const note = extractItemsNote(trimmed, null);
+        addLedgerEntry('Nagad Grahak', note, extractedAmount, 'sale', amounts);
+        return;
+      }
+
+      if (/\b(udhaar|udhar|likh|likho|darj|khata)\b/.test(norm) || (detectedCustomer && extractedAmount > 0)) {
+        const cust = detectedCustomer || lastReferencedCustomer;
+        const note = extractItemsNote(trimmed, cust);
+        if (extractedAmount <= 0) {
+          setPendingContext(cust, 'udhaar', note);
+          respondAndSpeak(`${cust} ke kitne rupaye udhaar likhne hain? Rakam bolein.`);
+          return;
+        }
+        addLedgerEntry(cust, note, extractedAmount, 'udhaar', amounts);
+        return;
+      }
+
+      respondAndSpeak(
+        'Seth Ji, aap aise bol sakte hain: "Ramesh bhai ke 90 cheeni aur 150 tel udhaar likh lo", "Bolo aaj ki kitni bikri", ya "Total udhaar batao".'
+      );
+    }
+
+    function addLedgerEntry(customer, items, amount, type, splitAmounts = []) {
+      if (customer !== 'Nagad Grahak') {
+        lastReferencedCustomer = customer;
+      }
+      const entry = {
+        id: Date.now(),
+        time: getCurrentTimeStr(),
+        customer,
+        items,
+        amount,
+        type
+      };
+      transactions.unshift(entry);
+      saveTransactions();
+      renderAll();
+
+      const m = getMetrics();
+      const mathNote = splitAmounts.length > 1 ? ` (${splitAmounts.join(' + ')} milake)` : '';
+
+      if (type === 'udhaar') {
+        const custObj = m.allBalances.find(b => b.customer === customer);
+        const net = custObj ? custObj.net : amount;
+        respondAndSpeak(
+          `Ji Seth Ji, ${customer} ke naam${mathNote} ₹${amount} udhaar (${items}) likh liya gaya hai. Ab unka kul baaki ₹${net} ho gaya hai.`
+        );
+      } else if (type === 'jama') {
+        const custObj = m.allBalances.find(b => b.customer === customer);
+        const net = custObj ? Math.max(0, custObj.net) : 0;
+        respondAndSpeak(
+          `${customer} ke ₹${amount} jama darj kar liye gaye hain. Ab unpar ₹${net} udhaar baaki hai.`
+        );
+      } else {
+        respondAndSpeak(
+          `₹${amount}${mathNote} ki nagad bikri (${items}) khata mein darj ho gayi hai. Aaj ka galla ₹${m.totalGalla} ho gaya hai.`
+        );
+      }
+    }
+
+    function settleCustomerBalance(customer, amount) {
+      addLedgerEntry(customer, 'Full Hisaab Clear', amount, 'jama', []);
+    }
+
+    function setPendingContext(customer, type, items) {
+      pendingAction = { customer, type, items };
+      const pill = document.getElementById('pendingContextPill');
+      document.getElementById('pendingContextText').textContent = `Intezaar: ${customer} ke ${type} ki rakam bolein...`;
+      pill.classList.remove('hidden');
+    }
+
+    function clearPendingContext() {
+      pendingAction = null;
+      document.getElementById('pendingContextPill').classList.add('hidden');
+    }
+
+    function openWhatsAppReminder(customer, dueAmount) {
+      const msg = encodeURIComponent(
+        `Namaste ${customer}, aapka kirana khata mein ₹${dueAmount} udhaar baaki hai. Kripya suvidha anusaar jama kar dein. Dhanyavaad! — BolKhata`
+      );
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+    async function tryOptionalGeminiMunim(userText, apiKey) {
+      try {
+        const m = getMetrics();
+        const ledgerSnapshot = transactions.slice(0, 12).map(t => `${t.customer}: ₹${t.amount} (${t.type} - ${t.items})`).join('; ');
+        const prompt = `You are BolKhata, a warm, respectful Indian kirana store Munim speaking natural Hinglish.
+Current ledger summary: Today Total Sales = ₹${m.totalSales}, Cash Sales = ₹${m.totalCashSales}, Total Pending Udhaar = ₹${m.totalPendingUdhaar}, Galla Cash = ₹${m.totalGalla}.
+Recent entries: ${ledgerSnapshot}.
+User said: "${userText}"
+Reply in 1-2 short natural Hinglish sentences suitable for Text-to-Speech (use "rupaye" instead of symbols where helpful).`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        if (!resp.ok) return false;
+        const data = await resp.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (reply) {
+          respondAndSpeak(reply);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    function formatForSpeech(displayText) {
+      return displayText
+        .replace(/₹\s*(\d[\d,]*)/g, (_, num) => `${num.replace(/,/g, '')} rupaye`)
+        .replace(/[📊📒💵✓🧮•()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function speakText(displayText) {
+      lastSpokenText = displayText;
+      playSoftChime();
+
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        clearInterval(speechKeepAliveTimer);
+
+        const spoken = formatForSpeech(displayText);
+        const chunks = spoken.match(/[^.!?]+[.!?]*/g) || [spoken];
+        const headerBtn = document.getElementById('headerSpeakBtn');
+
+        let idx = 0;
+        function speakNextChunk() {
+          if (idx >= chunks.length) {
+            headerBtn.classList.remove('speaking');
+            clearInterval(speechKeepAliveTimer);
+            return;
+          }
+          const chunk = chunks[idx].trim();
+          idx++;
+          if (!chunk) {
+            speakNextChunk();
+            return;
+          }
+          const utter = new SpeechSynthesisUtterance(chunk);
+          window.__bolkhataActiveUtter = utter;
+          const voices = window.speechSynthesis.getVoices();
+          const hiVoice = voices.find(v => /hi[-_]IN/i.test(v.lang)) ||
+                          voices.find(v => /en[-_]IN/i.test(v.lang));
+          if (hiVoice) utter.voice = hiVoice;
+          utter.lang = hiVoice ? hiVoice.lang : 'hi-IN';
+          utter.rate = 0.98;
+          utter.pitch = 1.02;
+
+          utter.onstart = () => headerBtn.classList.add('speaking');
+          utter.onend = () => speakNextChunk();
+          utter.onerror = () => {
+            headerBtn.classList.remove('speaking');
+            clearInterval(speechKeepAliveTimer);
+          };
+
+          window.speechSynthesis.speak(utter);
+        }
+
+        speechKeepAliveTimer = setInterval(() => {
+          if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          }
+        }, 3500);
+
+        setTimeout(speakNextChunk, 70);
+      } catch (e) {}
+    }
+
+    function respondAndSpeak(text) {
+      document.getElementById('assistantReplyText').textContent = text;
+      speakText(text);
+    }
+
+    function replayLastSpeech() {
+      speakText(lastSpokenText);
+    }
+
+    function initSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      recognition = new SR();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('micBtn').classList.add('mic-listening');
+        document.getElementById('micBtnLabel').textContent = 'SUN RAHA...';
+        document.getElementById('assistantBadge').textContent = 'LISTENING (BOLIYE)...';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('voiceInput').value = transcript;
+        if (event.results[event.results.length - 1].isFinal) {
+          stopListeningUI();
+          processShopkeeperInput(transcript);
+        }
+      };
+
+      recognition.onerror = (e) => {
+        stopListeningUI();
+        if (e.error === 'not-allowed') {
+          respondAndSpeak('Chrome mein mic permission allow karein ya Wispr Flow se bolkar Darj dabayein.');
+        }
+      };
+
+      recognition.onend = () => stopListeningUI();
+    }
+
+    function stopListeningUI() {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('mic-listening');
+      document.getElementById('micBtnLabel').textContent = 'BOLO';
+      document.getElementById('assistantBadge').textContent = 'BOLKHATA MUNIM READY';
+    }
+
+    function toggleVoiceCapture() {
+      if (!recognition) {
+        document.getElementById('voiceInput').focus();
+        respondAndSpeak('Is browser mein direct mic support nahi hai — Wispr Flow mic bubble se bolkar Darj dabayein.');
+        return;
+      }
+      if (isListening) {
+        recognition.stop();
+      } else {
+        try {
+          window.speechSynthesis && window.speechSynthesis.cancel();
+          recognition.start();
+        } catch (e) {}
+      }
+    }
+
+    function handleCommandSubmit() {
+      const input = document.getElementById('voiceInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processShopkeeperInput(text);
+    }
+
+    function runSample(cmd) {
+      document.getElementById('voiceInput').value = cmd;
+      handleCommandSubmit();
+    }
+
+    function runGuidedDemo() {
+      const steps = [
+        'Vikram bhai ke 120 rupaye aata aur 180 rupaye tel udhaar likh lo',
+        'Aaj 450 rupaye ki nagad bikri hui, dry fruits aur chai',
+        'Aaj ka poora galla hisaab batao'
+      ];
+      let i = 0;
+      runSample(steps[0]);
+      const demoTimer = setInterval(() => {
+        i++;
+        if (i >= steps.length) {
+          clearInterval(demoTimer);
+          return;
+        }
+        runSample(steps[i]);
+      }, 4200);
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      ['all', 'udhaar', 'cash'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          btn.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-slate-600';
+        }
+      });
+      renderTable();
+    }
+
+    function renderAll() {
+      const m = getMetrics();
+      document.getElementById('kpiSales').textContent = `₹${m.totalSales.toLocaleString('en-IN')}`;
+      document.getElementById('kpiUdhaar').textContent = `₹${m.totalPendingUdhaar.toLocaleString('en-IN')}`;
+      document.getElementById('kpiDebtorCount').textContent = `${m.pendingDebtors.length} grahak baaki`;
+      document.getElementById('kpiCash').textContent = `₹${m.totalGalla.toLocaleString('en-IN')}`;
+      document.getElementById('activeDebtorsBadge').textContent = `${m.pendingDebtors.length} Baaki`;
+
+      renderCustomerCards(m.allBalances);
+      renderTable();
+    }
+
+    function renderCustomerCards(balances) {
+      const container = document.getElementById('customerCardsList');
+      if (balances.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-2 text-center">Koi customer record nahi hai.</p>`;
+        return;
+      }
+
+      const sorted = [...balances].sort((a, b) => b.net - a.net);
+      container.innerHTML = sorted.map(b => {
+        const due = Math.max(0, b.net);
+        const isCleared = due === 0;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isCleared ? 'bg-slate-50 border-slate-200/70' : 'bg-rose-50/40 border-rose-200/80'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${b.customer}</span>
+                ${isCleared ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">Clear</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${b.items.slice(-2).join(' • ') || 'Khata active'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-sm font-extrabold ${isCleared ? 'text-emerald-700' : 'text-rose-600'} mr-1">₹${due.toLocaleString('en-IN')}</span>
+              ${!isCleared ? `
+                <button onclick="openWhatsAppReminder('${b.customer.replace(/'/g, "\\'")}', ${due})"
+                  class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                  WhatsApp
+                </button>
+                <button onclick="settleCustomerBalance('${b.customer.replace(/'/g, "\\'")}', ${due})"
+                  class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[11px] font-bold transition">
+                  Settle
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('ledgerTableBody');
+      const filtered = transactions.filter(t => {
+        if (activeFilter === 'udhaar') return t.type === 'udhaar';
+        if (activeFilter === 'cash') return t.type === 'sale' || t.type === 'jama';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Is filter mein koi entry nahi hai.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        let badgeHtml = '';
+        let amtClass = 'text-slate-900';
+        if (t.type === 'udhaar') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">Udhaar</span>`;
+          amtClass = 'text-rose-600 font-extrabold';
+        } else if (t.type === 'jama') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">Jama</span>`;
+          amtClass = 'text-teal-700 font-extrabold';
+        } else {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Nagad</span>`;
+          amtClass = 'text-emerald-700 font-extrabold';
+        }
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 pr-2 text-[11px] text-slate-400 whitespace-nowrap">${t.time}</td>
+            <td class="py-2.5 pr-2 font-bold text-slate-900 whitespace-nowrap">${t.customer}</td>
+            <td class="py-2.5 pr-2 text-slate-600 max-w-[160px] truncate">${t.items}</td>
+            <td class="py-2.5 pr-2 whitespace-nowrap">${badgeHtml}</td>
+            <td class="py-2.5 text-right whitespace-nowrap ${amtClass}">₹${t.amount.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const rows = [['ID', 'Time', 'Customer', 'Items', 'Type', 'Amount']];
+      transactions.forEach(t => {
+        rows.push([t.id, `"${t.time}"`, `"${t.customer}"`, `"${t.items.replace(/"/g, '""')}"`, t.type, t.amount]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bolkhata_khata_export.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemoData() {
+      transactions = [...DEFAULT_TRANSACTIONS];
+      clearPendingContext();
+      saveTransactions();
+      renderAll();
+      respondAndSpeak('Sample kirana khata reset ho gaya hai. Nayi voice entry ke liye taiyaar!');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
